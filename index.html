@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>إزاي تتأكد من حساب QUREO بنفسك</title>
+<meta name="description" content="دليل عملي لفحص إجابات الدروس وأكواد الاختبارات والتوقيتات من روابط الموقع نفسه." />
+<meta name="color-scheme" content="light" />
+<style>
+  :root {
+    --lime: #D7FF3E;
+    --ink: #101418;
+    --cream: #F3EDE2;
+    --paper: #FFFDF7;
+    --hairline: rgba(16, 20, 24, .16);
+    --muted: #4C5257;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Segoe UI", "Noto Sans Arabic", "Cairo", Tahoma, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 18px 16px 48px;
+  }
+
+  /* ---------- header ---------- */
+  .hero {
+    background: var(--ink);
+    color: var(--cream);
+    border-radius: 20px;
+    border-bottom: 6px solid var(--lime);
+    padding: 26px 20px 24px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    margin: 0 0 14px;
+    color: var(--lime);
+    font-size: clamp(23px, 6vw, 34px);
+    line-height: 1.4;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+
+  .credit {
+    display: inline-block;
+    margin: 0 0 16px;
+    padding: 5px 13px;
+    background: var(--lime);
+    color: var(--ink);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.7;
+  }
+
+  .intro {
+    margin: 0;
+    color: var(--cream);
+    font-size: 16px;
+    line-height: 2;
+  }
+
+  /* ---------- sections ---------- */
+  .step {
+    background: var(--paper);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 18px 16px 6px;
+    margin: 0 0 16px;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    margin: 0 0 8px;
+    padding: 2px 11px;
+    background: var(--lime);
+    color: var(--ink);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.8;
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: clamp(18px, 4.6vw, 23px);
+    line-height: 1.55;
+    font-weight: 800;
+  }
+
+  h2.plain { margin-top: 0; }
+
+  p { margin: 0 0 14px; line-height: 1.95; }
+
+  bdi {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .88em;
+    background: rgba(16, 20, 24, .07);
+    padding: 1px 6px;
+    border-radius: 5px;
+    line-height: 1.6;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 16px;
+  }
+
+  a.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 18px;
+    background: var(--ink);
+    color: var(--lime);
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 800;
+    text-decoration: none;
+    line-height: 1.5;
+  }
+
+  a.btn:hover,
+  a.btn:focus-visible { background: #000; outline: 3px solid var(--lime); outline-offset: 2px; }
+
+  /* ---------- callouts ---------- */
+  .callout {
+    background: #fff;
+    border: 1px solid var(--hairline);
+    border-inline-start: 5px solid var(--lime);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 0 0 16px;
+  }
+
+  .callout.warn { background: rgba(215, 255, 62, .18); border-inline-start-color: var(--ink); }
+
+  .callout h3 { margin: 0 0 8px; font-size: 16px; font-weight: 800; line-height: 1.6; }
+  .callout p { margin: 0; line-height: 1.9; }
+
+  /* ---------- bullets ---------- */
+  ul.safety { list-style: none; margin: 0 0 14px; padding: 0; }
+
+  ul.safety li {
+    position: relative;
+    padding-inline-start: 24px;
+    margin-bottom: 12px;
+    line-height: 1.9;
+  }
+
+  ul.safety li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 4px;
+    top: .78em;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 0 0 0 3px var(--lime);
+  }
+
+  /* ---------- comparison ---------- */
+  .claims { display: grid; gap: 12px; margin: 0 0 16px; }
+
+  .claim {
+    background: var(--paper);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    padding: 14px 14px 8px;
+  }
+
+  .claim h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.5;
+  }
+
+  .claim .num {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--lime);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .claim dl { margin: 0; }
+
+  .claim dt {
+    display: inline-block;
+    margin: 10px 0 2px;
+    padding: 1px 9px;
+    background: rgba(215, 255, 62, .55);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.8;
+  }
+
+  .claim dd { margin: 0 0 4px; font-size: 15px; line-height: 1.85; color: var(--muted); }
+
+  .caption {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  /* ---------- closing ---------- */
+  .closing {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 6px solid var(--lime);
+  }
+
+  .closing p { margin: 0; font-size: 16px; line-height: 1.95; font-weight: 600; }
+
+  @media (min-width: 760px) {
+    .claims { grid-template-columns: repeat(3, 1fr); }
+    .step { padding: 22px 22px 8px; }
+    .page { padding: 28px 24px 64px; }
+  }
+
+  @media (max-width: 380px) {
+    .credit { font-size: 12px; }
+    a.btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <h1>إزاي تتأكد من حساب QUREO بنفسك</h1>
+    <p class="credit">من صنع عموري الجيزاوي · آخر تحديث 1 ديسمبر 2026</p>
+    <p class="intro">الموقع بيوريك عدد الفصول والألماس، والرقم ده لوحده مش دليل. التفاصيل الحقيقية، يعني الإجابات والكود ووقت كل خطوة، موجودة في روابط الموقع نفسه. افتحها في Chrome على اللابتوب، من غير أي برنامج.</p>
+  </header>
+
+  <main>
+
+    <section class="step">
+      <h2 class="plain"><span class="eyebrow">قبل ما تبدأ</span></h2>
+      <div class="callout warn">
+        <h3>قراءة بس</h3>
+        <p>كل اللي هتعمله إنك تفتح صفحات وتقرأ. متضغطش «ابدأ» جوه فصل أو اختبار، ومتبعتش إجابة، ومتشاركش كلمة السر أو جلسة الدخول مع أي حد.</p>
+      </div>
+    </section>
+
+    <section class="step">
+      <p class="eyebrow">الخطوة 1</p>
+      <h2>سجّل دخول على اللابتوب</h2>
+      <p>افتح بوابة الدخول، اضغط «انتقل إلى تسجيل الدخول للتعلم»، واكتب الـ Login ID وكلمة السر. بعدها هتوصل لصفحة الكورس على <bdi>me-tp.qureo.education</bdi>.</p>
+      <div class="actions">
+        <a class="btn" href="https://me-portal.qureo.education/login">بوابة الدخول</a>
+      </div>
+      <p>لو بتفحص حساب طالب تاني، اخرج من حسابك الأول، وبعد ما تخلص اخرج برضه.</p>
+    </section>
+
+    <section class="step">
+      <p class="eyebrow">الخطوة 2</p>
+      <h2>اتأكد إنك داخل بالحساب الصح</h2>
+      <p>افتح الرابط ده في تاب جديد. لو رجعلك نص فيه <bdi>course_code</bdi> يبقى إنت داخل. لو رجعك لصفحة الدخول أو رجّع خطأ 401 أو 403 رغم إنك مسجّل دخول، يبقى فتح الروابط من شريط العنوان مش متاح على الجهاز ده. وقف هنا ومتدورش على طريقة تتخطى بيها الحماية.</p>
+      <div class="actions">
+        <a class="btn" href="https://me-tp.qureo.education/api/study/students/me">بيانات الحساب اللي إنت داخل بيه</a>
+      </div>
+      <p>Chrome بيعرض النص ملزوق في سطر واحد. اضغط Ctrl+F وابحث عن اسم أي حقل، زي <bdi>started_at</bdi>.</p>
+    </section>
+
+    <section class="step">
+      <p class="eyebrow">الخطوة 3</p>
+      <h2>اعرف فصول الكورس</h2>
+      <p>الرابط ده بيرجّع كل فصول الكورس: <bdi>chapter_id</bdi> و<bdi>started_at</bdi> و<bdi>completed_at</bdi> و<bdi>best_correct_count</bdi>. رقم الفصل هو اللي هتستخدمه في الروابط الجاية.</p>
+      <div class="actions">
+        <a class="btn" href="https://me-tp.qureo.education/api/study/students/sections/5/chapters">فصول كورس JavaScript بالعربي</a>
+        <a class="btn" href="https://me-tp.qureo.education/api/study/students/sections/2/chapters">فصول الكورس الإنجليزي</a>
+      </div>
+      <p>واحد بس منهم هيرجّع فصول حسابك، والتاني هيرجّع خطأ أو قائمة فاضية.</p>
+    </section>
+
+    <section class="step">
+      <p class="eyebrow">الخطوة 4</p>
+      <h2>افحص إجابات درس</h2>
+      <p>افتح دروس فصل معيّن. هتشوف لكل درس <bdi>lecture_id</bdi> ووقت البداية والنهاية.</p>
+      <div class="actions">
+        <a class="btn" href="https://me-tp.qureo.education/api/study/students/chapters/90001/lectures">دروس الفصل 90001</a>
+      </div>
+      <p>بعد كده افتح الدرس نفسه: الزق رقم الدرس في آخر الرابط. هتلاقي <bdi>talks</bdi>: الإجابات والكود المحفوظ لكل سؤال.</p>
+      <div class="actions">
+        <a class="btn" href="https://me-tp.qureo.education/api/study/students/lectures/90001010">مثال: درس 90001010</a>
+      </div>
+      <p>لو <bdi>talks</bdi> فاضية، يبقى الدرس ده مفيهوش إجابات محفوظة. ده مش معناه إن الدرس مش مكتمل.</p>
+    </section>
+
+    <section class="step">
+      <p class="eyebrow">الخطوة 5</p>
+      <h2>افحص نتيجة اختبار</h2>
+      <p>افتح نتيجة اختبار فصل. هتلاقي جزئين. الجزء الأول <bdi>histories</bdi>: المحاولات القديمة، ولكل واحدة وقت البداية والنهاية ونتيجة كل سؤال صح أو غلط.</p>
+      <p>الجزء التاني <bdi>result</bdi>: نتيجة المحاولة الأخيرة. جواه <bdi>choice_results</bdi> فيها اختيارك لكل سؤال، و<bdi>description_results</bdi> فيها كودك <bdi>answer_code</bdi> والإجابة النموذجية <bdi>model_answer</bdi>.</p>
+      <div class="actions">
+        <a class="btn" href="https://me-tp.qureo.education/api/study/students/chapters/90004/test/result">نتيجة اختبار الفصل 90004</a>
+      </div>
+      <p>لو <bdi>histories</bdi> فاضية، افتح <bdi>result</bdi> برضه: الإجابات بتتسجل هناك. ولو الرابط رجّع 404 يبقى الرابط مش متاح للفصل ده. غالبًا معناها إن الفصل مفيهوش اختبار، لكن مش قاعدة مؤكدة.</p>
+      <p>اختبارات كورس العربي في الفصول 4 و8 و11 و14 و17 و20 و24 و27 و30 و33 و36 و39 و42.</p>
+    </section>
+
+    <section class="step">
+      <p class="eyebrow">الخطوة 6</p>
+      <h2>اقرا التوقيت</h2>
+      <p>الفرق بين <bdi>started_at</bdi> و<bdi>completed_at</bdi> هو المدة. لو 38 فصل خلصوا في 3 دقايق، أو الدرس بين بدايته ونهايته أقل من ثانية، ده مش إيقاع بشري.</p>
+      <p>التوقيتات بتظهر بصيغة طويلة آخرها فرق المنطقة عن UTC، زي <bdi>+09:00</bdi>. في حسابات ديسمبر 2026 كان <bdi>+09:00</bdi> (توقيت اليابان): الفرق عن القاهرة 7 ساعات، يعني <bdi>11:03</bdi> هناك = <bdi>4:03</bdi> عندك. لو الرقم اللي ظهرلك مختلف، احسب الفرق على أساسه.</p>
+    </section>
+
+    <section class="step">
+      <p class="eyebrow">الخلاصة</p>
+      <h2>إيه اللي بيثبت وإيه اللي ما بيثبتش</h2>
+      <p class="caption">تلات حاجات بتتلخبط مع بعض.</p>
+      <div class="claims">
+
+        <article class="claim">
+          <h3><span class="num">1</span> عدّاد الفصول والألماس</h3>
+          <dl>
+            <dt>بيوريك إيه</dt>
+            <dd>إن النظام سجّل الفصل كمكتمل</dd>
+            <dt>بيثبت إيه</dt>
+            <dd>إن الفصل اتقفل في النظام</dd>
+            <dt>مش بيثبت إيه</dt>
+            <dd>مين اللي عمله ولا إزاي</dd>
+          </dl>
+        </article>
+
+        <article class="claim">
+          <h3><span class="num">2</span> الإجابات المحفوظة</h3>
+          <dl>
+            <dt>بيوريك إيه</dt>
+            <dd>اختياراتك وكودك اللي وصل للسيرفر</dd>
+            <dt>بيثبت إيه</dt>
+            <dd>إن الحل اتسلّم فعلًا، مش عدّاد</dd>
+            <dt>مش بيثبت إيه</dt>
+            <dd>إن حد كتبه بإيده على الموقع</dd>
+          </dl>
+        </article>
+
+        <article class="claim">
+          <h3><span class="num">3</span> التوقيت المسجّل</h3>
+          <dl>
+            <dt>بيوريك إيه</dt>
+            <dd>بداية ونهاية كل درس ومحاولة</dd>
+            <dt>بيثبت إيه</dt>
+            <dd>المدة اللي سجّلها النظام</dd>
+            <dt>مش بيثبت إيه</dt>
+            <dd>إن دي مدة الحل الحقيقية ولا إمتى الكود اتكتب</dd>
+          </dl>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="step">
+      <h2 class="plain"><span class="eyebrow">خد بالك</span></h2>
+      <div class="callout">
+        <h3>محاولات فاضية مش معناها مفيش إجابات</h3>
+        <p>في حسابات كتير، قائمة المحاولات فاضية والإجابات موجودة في نتيجة المحاولة الأخيرة بس. والعكس برضه: نتيجة كاملة في ثانية واحدة مش معناها إن المحاولة دي محسوبة كعمل بشري.</p>
+      </div>
+    </section>
+
+    <section class="step">
+      <h2 class="plain"><span class="eyebrow">قواعد أمان</span></h2>
+      <ul class="safety">
+        <li>الروابط دي بترجّع بيانات الحساب اللي إنت داخل بيه. اقراها على جهازك ومتبعتش اللينك لحد.</li>
+        <li>متشغّلش سكريبت أو أداة حد يبعتهالك على واتساب أو تليجرام باسم «فحص الحساب».</li>
+        <li>غيّر كلمة السر لأي حساب بعتّه في شات.</li>
+        <li>أي حاجة بتغيّر الحساب، زي ابدأ أو إرسال أو إعادة محاولة، مش جزء من الطريقة دي.</li>
+      </ul>
+    </section>
+
+    <div class="closing">
+      <p>الروابط دي من الموقع نفسه، والأرقام اللي هتشوفها بتاعة حسابك إنت.</p>
+    </div>
+
+  </main>
+</div>
+</body>
+</html>
