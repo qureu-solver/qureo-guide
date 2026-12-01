@@ -844,7 +844,7 @@
   <div class="topbar-inner">
     <span class="brand"><span class="dot"></span> دليل فحص QUREO</span>
     <span class="track" aria-hidden="true"><span id="bar"></span></span>
-    <span class="count" id="count">0 / 6</span>
+    <span class="count" id="count">اكتملت 0 من 6</span>
   </div>
   <nav class="chips" aria-label="انتقال سريع">
     <a href="#step1" data-chip="s1">1 الدخول</a>
@@ -1067,21 +1067,12 @@
       <p>الفرق بين <bdi>started_at</bdi> و<bdi>completed_at</bdi> هو المدة. لو 38 فصل خلصوا في 3 دقايق، أو الدرس بين بدايته ونهايته أقل من ثانية، ده مش إيقاع بشري.</p>
       <p>التوقيتات بتظهر بصيغة طويلة آخرها فرق المنطقة عن UTC، زي <bdi>+09:00</bdi>. في حسابات ديسمبر 2026 كان <bdi>+09:00</bdi> (توقيت اليابان): الفرق عن القاهرة 7 ساعات، يعني <bdi>11:03</bdi> هناك = <bdi>4:03</bdi> عندك. لو الرقم اللي ظهرلك مختلف، احسب الفرق على أساسه.</p>
       <div class="tool">
-        <h3>حوّل الوقت اللي شوفته للقاهرة</h3>
-        <p class="hint">اكتب الوقت اللي في الصفحة، واختار فرق المنطقة اللي في آخر التوقيت. الأداة تطرح الفرق وتحسبلك وقت القاهرة.</p>
+        <h3>حوّل التوقيت اللي شوفته للقاهرة</h3>
+        <p class="hint">انسخ التوقيت كله من الصفحة زي ما هو، بالتاريخ وفرق المنطقة اللي في الآخر، زي <bdi>2026-12-15T11:03:00+09:00</bdi>. الأداة بتحسب توقيت القاهرة الصح لنفس التاريخ، وبتفرّق لوحدها بين التوقيت الشتوي والصيفي.</p>
         <div class="fields">
-          <div class="field">
-            <label for="t">الوقت في الصفحة</label>
-            <input id="t" type="time" value="11:03" />
-          </div>
-          <div class="field">
-            <label for="tz">آخر التوقيت</label>
-            <select id="tz">
-              <option value="540" selected>&#8206;+09:00 (اليابان)</option>
-              <option value="180">&#8206;+03:00</option>
-              <option value="120">&#8206;+02:00</option>
-              <option value="0">&#8206;+00:00 (UTC)</option>
-            </select>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="t">التوقيت الكامل زي ما هو في الصفحة</label>
+            <input id="t" type="text" dir="ltr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="2026-12-15T11:03:00+09:00" value="2026-12-15T11:03:00+09:00" />
           </div>
         </div>
         <div class="out" id="tout" aria-live="polite"></div>
@@ -1323,7 +1314,7 @@
   function paintProgress() {
     var done = store.read();
     var n = done.length;
-    if (countEl) countEl.textContent = n + " / " + STEPS.length;
+    if (countEl) countEl.textContent = "اكتملت " + n + " من " + STEPS.length;
     if (bar) bar.style.width = Math.round((n / STEPS.length) * 100) + "%";
     STEPS.forEach(function (s) {
       var on = done.indexOf(s) !== -1;
@@ -1375,6 +1366,10 @@
 
   function clean(v) { return String(v || "").replace(/[^0-9]/g, ""); }
 
+  /* Only ever link/copy URLs on the exact me-tp host over https */
+  var TP_URL_RE = /^https:\/\/me-tp\.qureo\.education\/api\/study\/students\/[a-z0-9/_-]*$/i;
+  function safeTpUrl(url) { return typeof url === "string" && TP_URL_RE.test(url); }
+
   function row(label, url) {
     var wrap = document.createElement("div");
     wrap.className = "linkcard";
@@ -1390,22 +1385,24 @@
     u.className = "url";
     u.textContent = url;
 
-    var c = document.createElement("button");
-    c.type = "button";
-    c.className = "mini copy";
-    c.textContent = "انسخ";
-    c.setAttribute("data-copy", url);
-
-    var a = document.createElement("a");
-    a.className = "mini";
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.textContent = "افتح";
-
     rowEl.appendChild(u);
-    rowEl.appendChild(c);
-    rowEl.appendChild(a);
+    if (safeTpUrl(url)) {
+      var c = document.createElement("button");
+      c.type = "button";
+      c.className = "mini copy";
+      c.textContent = "انسخ";
+      c.setAttribute("data-copy", url);
+
+      var a = document.createElement("a");
+      a.className = "mini";
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "افتح";
+
+      rowEl.appendChild(c);
+      rowEl.appendChild(a);
+    }
     wrap.appendChild(p);
     wrap.appendChild(rowEl);
     return wrap;
@@ -1439,11 +1436,11 @@
   });
   build();
 
-  /* ---------- time converter ---------- */
+  /* ---------- time converter (Africa/Cairo, DST-aware) ---------- */
   var tIn = document.getElementById("t");
-  var tzIn = document.getElementById("tz");
   var tOut = document.getElementById("tout");
-  var CAIRO = 120; /* UTC+2 in winter */
+  var TS_RE = /^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})$/i;
+  var NO_OFFSET_RE = /^\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}/;
 
   function fmt(minutes) {
     var m = ((minutes % 1440) + 1440) % 1440;
@@ -1455,45 +1452,82 @@
     return h12 + ":" + (mm < 10 ? "0" + mm : mm) + " " + suffix;
   }
 
+  function say(msg) {
+    var p = document.createElement("p");
+    p.className = "caption";
+    p.style.margin = "8px 0 0";
+    p.textContent = msg;
+    tOut.appendChild(p);
+  }
+
+  var cairoDateFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+    timeZone: "Africa/Cairo", weekday: "long", day: "numeric", month: "long", year: "numeric"
+  });
+
+  function cairoParts(date) {
+    var dtf = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Cairo", hour12: false,
+      year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit"
+    });
+    var parts = {};
+    dtf.formatToParts(date).forEach(function (p) { parts[p.type] = p.value; });
+    return parts;
+  }
+
+  /* Cairo's real UTC offset (minutes) at this exact instant: 120 winter, 180 summer */
+  function cairoOffsetMinutes(date) {
+    var parts = cairoParts(date);
+    var h = (+parts.hour) % 24;
+    var asUTC = Date.UTC(+parts.year, +parts.month - 1, +parts.day, h, +parts.minute, +parts.second);
+    return Math.round((asUTC - date.getTime()) / 60000);
+  }
+
+  function parseOffsetMinutes(s) {
+    if (/^z$/i.test(s)) return 0;
+    var m = s.match(/^([+-])(\d{2}):?(\d{2})$/);
+    if (!m) return null;
+    var v = (+m[2]) * 60 + (+m[3]);
+    return m[1] === "-" ? -v : v;
+  }
+
   function convert() {
-    if (!tOut || !tIn || !tzIn) return;
-    var v = tIn.value || "";
-    var parts = v.split(":");
+    if (!tOut || !tIn) return;
+    var v = (tIn.value || "").trim();
     tOut.textContent = "";
-    if (parts.length < 2) {
-      var p0 = document.createElement("p");
-      p0.className = "caption";
-      p0.style.margin = "0";
-      p0.textContent = "اكتب الوقت اللي شوفته في الصفحة الأول.";
-      tOut.appendChild(p0);
+    if (!v) { say("انسخ التوقيت الكامل من الصفحة الأول، بالتاريخ وفرق المنطقة اللي في الآخر."); return; }
+    var m = v.match(TS_RE);
+    if (!m) {
+      if (NO_OFFSET_RE.test(v)) {
+        say("التوقيت ده ناقصه فرق المنطقة اللي في الآخر (زي +09:00 أو Z). من غيره مش ينفع أحدد وقت القاهرة بدقة، فانسخ التوقيت كله زي ما هو في الصفحة.");
+      } else {
+        say("الصيغة دي مش مفهومة. انسخ التوقيت من الصفحة بالظبط، شكله بيكون زي 2026-12-15T11:03:00+09:00.");
+      }
       return;
     }
-    var h = parseInt(parts[0], 10);
-    var mi = parseInt(parts[1], 10);
-    if (isNaN(h) || isNaN(mi)) return;
-    var offset = parseInt(tzIn.value, 10) || 0;
-    var cairoMinutes = h * 60 + mi - offset + CAIRO;
-    var diff = (offset - CAIRO) / 60;
+    var d = new Date(v.replace(/\s/, "T"));
+    if (isNaN(d.getTime())) { say("التاريخ أو الوقت ده مش صحيح. اتأكد إنك نسخته من الصفحة زي ما هو."); return; }
+    var srcOff = parseOffsetMinutes(m[7]);
+    if (srcOff === null) { say("فرق المنطقة اللي في الآخر مش مفهوم."); return; }
+    var caiOff = cairoOffsetMinutes(d);
+    var parts = cairoParts(d);
+    var minutes = ((+parts.hour) % 24) * 60 + (+parts.minute);
+    var diffH = Math.round(((srcOff - caiOff) / 60) * 10) / 10;
+    var absDiff = Math.abs(diffH);
 
     var box = document.createElement("div");
     box.className = "expect";
     box.style.margin = "0";
-    var diffText = diff === 0
+    var diffText = diffH === 0
       ? "نفس توقيت القاهرة"
-      : (diff > 0 ? "فرق " + diff + " ساعات عن القاهرة" : "فرق " + Math.abs(diff) + " ساعات عن القاهرة");
-    box.textContent = "يبقى عندك في القاهرة " + fmt(cairoMinutes) + " · " + diffText;
+      : "فرق " + absDiff + (absDiff === 1 ? " ساعة" : " ساعات") + (diffH > 0 ? " قدّام القاهرة" : " ورا القاهرة");
+    box.textContent = "يبقى عندك في القاهرة " + fmt(minutes) + " · " + cairoDateFmt.format(d) + " · " + diffText;
     tOut.appendChild(box);
 
-    var note = document.createElement("p");
-    note.className = "caption";
-    note.style.margin = "8px 0 0";
-    note.textContent = "الحساب على أساس إن القاهرة UTC+2 في الشتا. لو الرقم اللي في الصفحة مختلف، غيّر التوقيت فوق.";
-    tOut.appendChild(note);
+    say("القاهرة كانت " + (caiOff === 180 ? "UTC+3 (توقيت صيفي)" : "UTC+2 (توقيت شتوي)") + " في التاريخ ده، والأداة حسبت على الأساس ده أوتوماتيك.");
   }
 
   if (tIn) tIn.addEventListener("input", convert);
   if (tIn) tIn.addEventListener("change", convert);
-  if (tzIn) tzIn.addEventListener("change", convert);
   convert();
 
   /* ---------- keyboard nicety: number inputs ---------- */
